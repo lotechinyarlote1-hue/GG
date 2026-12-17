@@ -12,6 +12,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2g"
 
     steps:
       - name: Checkout repository
@@ -80,16 +81,48 @@ jobs:
             echo "No logo.png found; keeping default Capacitor icon."
           fi
 
-      - name: Build Debug APK (with retry on 429)
+      - name: Configure Gradle Mirror to avoid Maven Central 429
+        run: |
+          mkdir -p ~/.gradle
+          cat << 'EOF' > ~/.gradle/init.gradle
+          allprojects {
+              buildscript {
+                  repositories {
+                      all { ArtifactRepository repo ->
+                          if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org/maven2")) {
+                              remove repo
+                          }
+                      }
+                      google()
+                      maven { url "https://maven.aliyun.com/repository/public" }
+                      maven { url "https://maven.aliyun.com/repository/google" }
+                      mavenCentral()
+                  }
+              }
+              repositories {
+                  all { ArtifactRepository repo ->
+                      if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org/maven2")) {
+                          remove repo
+                      }
+                  }
+                  google()
+                  maven { url "https://maven.aliyun.com/repository/public" }
+                  maven { url "https://maven.aliyun.com/repository/google" }
+                  mavenCentral()
+              }
+          }
+          EOF
+
+      - name: Build Debug APK (with retry)
         run: |
           cd android
           chmod +x ./gradlew
-          for i in 1 2 3 4; do
+          for i in 1 2 3; do
             if ./gradlew assembleDebug --no-daemon; then
               exit 0
             fi
-            echo "Gradle build attempt $i/4 failed, waiting 20s..."
-            sleep 20
+            echo "Gradle build attempt $i/3 failed, waiting 45s..."
+            sleep 45
           done
           exit 1
 
