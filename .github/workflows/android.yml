@@ -22,11 +22,12 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Setup Java 21
+      - name: Setup Java 21 with Gradle cache
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "21"
+          cache: "gradle"
 
       - name: Setup Python for App Icon
         uses: actions/setup-python@v5
@@ -80,10 +81,18 @@ jobs:
             echo "No logo.png found; keeping default Capacitor icon."
           fi
 
-      - name: Build Debug APK
+      - name: Build Debug APK (with retry on 429)
         run: |
           cd android
-          ./gradlew assembleDebug
+          chmod +x ./gradlew
+          for i in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon; then
+              exit 0
+            fi
+            echo "Gradle build attempt $i/4 failed, waiting 20s..."
+            sleep 20
+          done
+          exit 1
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
