@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thet Gyi ဆံသ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --barber-red: #e60000;
+      --barber-bg: #0f0f11;
+      --barber-card: #18181c;
+    }
+    body {
+      background-color: var(--barber-bg);
+      color: #f4f4f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    #settingsDrawer {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 select-none">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#121216]/95 backdrop-blur border-b border-zinc-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <label class="relative cursor-pointer shrink-0" title="Change Shop Logo">
+          <img
+            id="brandLogoImg"
+            src="logo.png"
+            onerror="this.onerror=null;this.src=getDefaultLogoSvg();"
+            alt="Thet Gyi ဆံသ Logo"
+            class="w-11 h-11 rounded-full object-cover border-2 border-[#e60000]"
+          />
+          <input id="logoInput" type="file" accept="image/*" class="hidden" />
+        </label>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">
+            <span class="text-[#e60000]">Thet Gyi</span> ဆံသ
+          </h1>
+          <p class="text-xs text-zinc-400 truncate">
+            Multi-Angle Haircut Catalog • Face Shape & Trends
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="openSettingsBtn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#e60000] hover:bg-red-700 text-white transition shrink-0"
+      >
+        ⚙ Settings
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 pt-3 space-y-3">
+
+    <!-- Search Input -->
+    <div class="relative">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Search style name, footballer, actor, face shape, fade..."
+        class="w-full bg-[#18181c] border border-zinc-800 focus:border-[#e60000] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none"
+      />
+    </div>
+
+    <!-- Sticky Category, Age & Face Shape Filter Bars -->
+    <div class="sticky top-[68px] z-20 bg-[#0f0f11]/95 backdrop-blur py-2 -mx-2 px-2 space-y-2 border-b border-zinc-800/80">
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      <div id="agePills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      <div id="faceShapePills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+    </div>
+
+    <!-- Style Cards Grid -->
+    <div id="styleGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 pt-1 pb-6"></div>
+  </main>
+
+  <!-- Bottom Status Bar -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-[#141418]/95 backdrop-blur border-t border-zinc-800 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 text-zinc-400 truncate">
+        <span id="footerCatBadge" class="px-2 py-0.5 rounded bg-zinc-800 text-white font-semibold">All Styles</span>
+        <span id="footerCountText">0 styles</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="resetFilterBtn"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium transition"
+        >
+          Reset
+        </button>
+        <button
+          id="scrollTopBtn"
+          type="button"
+          class="px-3 py-1 rounded-lg bg-[#e60000] hover:bg-red-700 text-white font-semibold transition"
+        >
+          ↑ Top
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Right Slide-Out Settings Drawer (~1/3 Screen Width) -->
+  <div id="settingsBackdrop" class="fixed inset-0 z-50 hidden bg-black/55">
+    <aside
+      id="settingsDrawer"
+      class="fixed top-0 right-0 h-full w-[34vw] min-w-[155px] max-w-[250px] bg-[#16161b] border-l border-zinc-800 shadow-2xl p-3 flex flex-col justify-between translate-x-full overflow-y-auto"
+    >
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+          <span class="text-xs font-bold text-white">Settings</span>
+          <button id="closeSettingsBtn" type="button" class="text-zinc-400 hover:text-white text-sm px-1.5 py-0.5">✕</button>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button
+            id="openAddStyleBtn"
+            type="button"
+            class="w-full py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-[#e60000] hover:bg-red-700 text-white text-center transition"
+          >
+            + Add Style
+          </button>
+
+          <button
+            id="openManageBtn"
+            type="button"
+            class="w-full py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-100 text-center transition"
+          >
+            Edit / Delete
+          </button>
+
+          <button
+            id="exportBackupBtn"
+            type="button"
+            class="w-full py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-center transition"
+          >
+            Backup
+          </button>
+
+          <label class="cursor-pointer w-full py-2.5 px-2.5 rounded-xl text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-center transition">
+            <span>Restore</span>
+            <input id="restoreInput" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" />
+          </label>
+        </div>
+
+        <div id="backupBoxWrap" class="hidden space-y-1.5 pt-2 border-t border-zinc-800">
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <span id="backupStatusText" class="text-[10px] text-emerald-400 font-medium break-all">Backup ready</span>
+            <div class="flex items-center gap-1">
+              <button id="shareBackupFileBtn" type="button" class="px-2 py-0.5 rounded bg-zinc-700 hover:bg-zinc-600 text-white text-[10px] font-semibold">
+                Save/Share
+              </button>
+              <button id="copyBackupTextBtn" type="button" class="px-2 py-0.5 rounded bg-[#e60000] hover:bg-red-700 text-white text-[10px] font-semibold">
+                Copy
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="backupTextArea"
+            rows="3"
+            readonly
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-1.5 text-[10px] text-zinc-300 select-all"
+          ></textarea>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Multi-Angle Style Detail Modal (Front / Left / Right / Back + Swipe) -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/85 p-4 flex items-center justify-center">
+    <div id="detailCard" class="bg-[#18181c] border border-zinc-800 rounded-2xl max-w-lg w-full overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
+        <div class="flex items-center gap-2 min-w-0 flex-wrap">
+          <span id="detailCode" class="px-2 py-0.5 rounded text-xs font-bold bg-[#e60000] text-white shrink-0"></span>
+          <span id="detailAge" class="px-2 py-0.5 rounded text-xs font-semibold bg-zinc-800 text-zinc-200"></span>
+          <span id="detailFaceShape" class="px-2 py-0.5 rounded text-xs font-semibold bg-zinc-800 text-amber-300"></span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="detailEditBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-amber-300">
+            Edit Photos
+          </button>
+          <button id="closeDetailBtn" type="button" class="text-zinc-400 hover:text-white text-lg px-2">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-3 max-h-[84vh] overflow-y-auto">
+        <div id="angleSwitchBar" class="grid grid-cols-4 gap-1.5">
+          <button data-angle="front" type="button" class="angle-btn py-1.5 rounded-lg text-xs font-semibold bg-[#e60000] text-white">Front</button>
+          <button data-angle="left" type="button" class="angle-btn py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300">Left</button>
+          <button data-angle="right" type="button" class="angle-btn py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300">Right</button>
+          <button data-angle="back" type="button" class="angle-btn py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300">Back</button>
+        </div>
+
+        <div class="relative">
+          <img
+            id="detailImg"
+            src=""
+            alt="Hairstyle Angle"
+            class="w-full h-72 object-contain bg-zinc-900 rounded-xl border border-zinc-800"
+          />
+          <span
+            id="detailAngleLabel"
+            class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded bg-black/80 text-[11px] font-bold text-white uppercase"
+          >
+            FRONT
+          </span>
+        </div>
+
+        <div>
+          <h2 id="detailName" class="text-lg font-bold text-white"></h2>
+          <p id="detailInspiration" class="text-xs text-zinc-400 mt-0.5"></p>
+        </div>
+
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 text-xs space-y-1">
+          <span class="text-zinc-400 block font-medium">Barber Cutting Note</span>
+          <p id="detailNote" class="text-zinc-100 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Hairstyle Modal -->
+  <div id="addStyleModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
+    <form id="addStyleForm" class="bg-[#18181c] border border-zinc-800 rounded-2xl max-w-md w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+        <h3 id="styleModalTitle" class="text-base font-bold text-white">Add Haircut Style</h3>
+        <button id="closeAddStyleBtn" type="button" class="text-zinc-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <input type="hidden" name="editingId" id="editingStyleId" value="" />
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Code (e.g. S11)</label>
+          <input name="code" id="styleCodeInput" required value="S11" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Age Group</label>
+          <select name="ageGroup" id="styleAgeInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+            <option value="kids">Kids (Under 12)</option>
+            <option value="teen">Teen / Young Adult</option>
+            <option value="classic">Adult / Classic</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs text-zinc-400 block mb-1">Style Name</label>
+        <input name="name" id="styleNameInput" required placeholder="e.g. Low Taper Fade + Textured Fringe" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Category</label>
+          <select name="category" id="styleCategoryInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white">
+            <option value="mm_trend">Myanmar Trend</option>
+            <option value="intl_trend">Intl Trend</option>
+            <option value="celebrity">Stars & Football</option>
+            <option value="fade">Fade & Undercut</option>
+            <option value="crop">Crop & Textured</option>
+            <option value="classic">Classic & Long</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Face Shape</label>
+          <select name="faceShape" id="styleFaceInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white">
+            <option value="all">All Faces</option>
+            <option value="oval">Oval</option>
+            <option value="round">Round</option>
+            <option value="square">Square</option>
+            <option value="heart">Heart / Diamond</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Star / Ref</label>
+          <input name="inspiration" id="styleInspInput" placeholder="e.g. Ronaldo" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs text-zinc-400 block mb-1">Barber Cutting Note</label>
+        <input name="note" id="styleNoteInput" placeholder="e.g. 0.5 skin drop fade, scissor textured top" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Front Photo</label>
+          <input id="angleFrontInput" type="file" accept="image/*" class="w-full text-[11px] text-zinc-300" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Left Side Photo</label>
+          <input id="angleLeftInput" type="file" accept="image/*" class="w-full text-[11px] text-zinc-300" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Right Side Photo</label>
+          <input id="angleRightInput" type="file" accept="image/*" class="w-full text-[11px] text-zinc-300" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Back Photo</label>
+          <input id="angleBackInput" type="file" accept="image/*" class="w-full text-[11px] text-zinc-300" />
+        </div>
+      </div>
+
+      <button id="saveStyleSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-[#e60000] hover:bg-red-700 text-white transition">
+        Save Style
+      </button>
+    </form>
+  </div>
+
+  <!-- Manage / Edit / Delete Modal -->
+  <div id="manageModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
+    <div class="bg-[#18181c] border border-zinc-800 rounded-2xl max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
+        <h3 class="text-base font-bold text-white">Edit / Delete Styles</h3>
+        <button id="closeManageBtn" type="button" class="text-zinc-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="manageList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = "THET_GYI_BARBER_DB_V7";
+    const DB_VERSION = 7;
+    const STORE_STYLES = "styles";
+    const STORE_META = "meta";
+
+    const CATEGORIES = [
+      { id: "all", label: "All Styles" },
+      { id: "mm_trend", label: "Myanmar Trend" },
+      { id: "intl_trend", label: "Intl Trend" },
+      { id: "celebrity", label: "Footballers & Stars" },
+      { id: "fade", label: "Fade & Undercut" },
+      { id: "crop", label: "Crop & Textured" },
+      { id: "classic", label: "Classic & Long" }
+    ];
+
+    const AGE_GROUPS = [
+      { id: "all", label: "All Ages" },
+      { id: "kids", label: "Kids (Under 12)" },
+      { id: "teen", label: "Teen / Young" },
+      { id: "classic", label: "Adult / Classic" }
+    ];
+
+    const FACE_SHAPES = [
+      { id: "all", label: "All Face Shapes" },
+      { id: "oval", label: "Oval Face" },
+      { id: "round", label: "Round Face" },
+      { id: "square", label: "Square Face" },
+      { id: "heart", label: "Heart / Diamond" }
+    ];
+
+    const SAMPLE_STYLES = [
+      { id: "S01", code: "S01", name: "Textured Crop + Mid Fade", category: "mm_trend", ageGroup: "teen", faceShape: "round", inspiration: "Yangon Street / Youth Trend", note: "Mid fade #1 to #2, choppy textured fringe on front to elongate round faces.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S02", code: "S02", name: "Two-Block Undercut", category: "intl_trend", ageGroup: "teen", faceShape: "oval", inspiration: "Asian / K-Trend Style", note: "Clean side undercut, soft parted top with light matte clay.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S03", code: "S03", name: "Skin Taper & Side Part", category: "celebrity", ageGroup: "classic", faceShape: "square", inspiration: "Footballer / Classic Star", note: "Low taper around ears and nape, neat natural side part for strong jawlines.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S04", code: "S04", name: "Easy Kids Taper Trim", category: "fade", ageGroup: "kids", faceShape: "all", inspiration: "School & Family Friendly", note: "Gentle clipper guard around ears, comfortable length on top.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S05", code: "S05", name: "Burst Fade Mullet", category: "celebrity", ageGroup: "teen", faceShape: "heart", inspiration: "Modern Star / Trend Cut", note: "Curved burst fade behind ear, longer tapered back balancing heart/diamond faces.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S06", code: "S06", name: "Buzz Cut + Skin Fade", category: "fade", ageGroup: "teen", faceShape: "oval", inspiration: "Athletic / Footballer Cut", note: "Even guard on top (#3 or #4), clean zero/skin fade on sides and back.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S07", code: "S07", name: "Messy Fringe Crop", category: "crop", ageGroup: "teen", faceShape: "round", inspiration: "Youth Campus Trend", note: "Textured forward fringe with subtle height on crown to slim round cheeks.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S08", code: "S08", name: "Slick Back Taper", category: "classic", ageGroup: "classic", faceShape: "square", inspiration: "Classic Gentleman / Actor", note: "Tapered sides, medium-long top swept back cleanly with light pomade.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S09", code: "S09", name: "Curtain Middle Part", category: "intl_trend", ageGroup: "teen", faceShape: "heart", inspiration: "Actor / Intl Trend", note: "Soft center-split curtain frame around cheekbones, natural flow at back.", angles: { front: "", left: "", right: "", back: "" } },
+      { id: "S10", code: "S10", name: "Medium Flow + Low Taper", category: "mm_trend", ageGroup: "classic", faceShape: "oval", inspiration: "Myanmar Popular / Smart Casual", note: "Low neck taper, natural layered flow on top easy to style daily.", angles: { front: "", left: "", right: "", back: "" } }
+    ];
+
+    let db = null;
+    let styles = [];
+    let activeCategory = "all";
+    let activeAge = "all";
+    let activeFaceShape = "all";
+    let searchQuery = "";
+    let activeStyleObj = null;
+    let activeAngle = "front";
+    let lastBackupPayload = "";
+    let lastBackupFileName = "";
+    const ANGLE_ORDER = ["front", "left", "right", "back"];
+
+    function getDefaultLogoSvg() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#e60000"/><text x="40" y="45" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold">TG</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function escapeXml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_STYLES)) {
+            database.createObjectStore(STORE_STYLES, { keyPath: "id" });
+          }
+          if (!database.objectStoreNames.contains(STORE_META)) {
+            database.createObjectStore(STORE_META, { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function putStyle(item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_STYLES, "readwrite");
+        tx.objectStore(STORE_STYLES).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function deleteStyleFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_STYLES, "readwrite");
+        tx.objectStore(STORE_STYLES).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function getAllStylesFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_STYLES, "readonly");
+        const req = tx.objectStore(STORE_STYLES).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function setMeta(key, value) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_META, "readwrite");
+        tx.objectStore(STORE_META).put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function getMeta(key) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_META, "readonly");
+        const req = tx.objectStore(STORE_META).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function compressImageFile(file, maxWidth = 640, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            } catch {
+              resolve(reader.result);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function makeAnglePlaceholder(styleItem, angle) {
+      const codeEsc = escapeXml(styleItem.code || "S00");
+      const titleEsc = escapeXml((styleItem.name || "Hairstyle").slice(0, 24));
+      const inspEsc = escapeXml((styleItem.inspiration || "Thet Gyi ဆံသ").slice(0, 28));
+      const angleLabel = escapeXml(angle.toUpperCase());
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" viewBox="0 0 320 420"><rect width="320" height="420" fill="#18181c"/><rect width="320" height="54" fill="#27272a"/><text x="16" y="33" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold">#${codeEsc} - ${angleLabel}</text><circle cx="160" cy="185" r="76" fill="#27272a" stroke="#e60000" stroke-width="3"/><text x="160" y="191" text-anchor="middle" fill="#e4e4e7" font-family="sans-serif" font-size="18" font-weight="bold">${angleLabel}</text><text x="160" y="305" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="15" font-weight="bold">${titleEsc}</text><text x="160" y="332" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="12">${inspEsc}</text><rect x="24" y="366" width="272" height="32" rx="8" fill="#e60000"/><text x="160" y="387" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="12" font-weight="bold">THET GYI BARBER</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function getCoverForStyle(item, angle = "front") {
+      const angles = item.angles || {};
+      const val = angles[angle] || angles.front || angles.left || angles.right || angles.back;
+      if (val && typeof val === "string" && val.trim().length > 0) {
+        return val;
+      }
+      return makeAnglePlaceholder(item, angle);
+    }
+
+    function renderFilters() {
+      const catEl = document.getElementById("categoryTabs");
+      catEl.innerHTML = CATEGORIES.map((c) => {
+        const active = c.id === activeCategory;
+        return `<button data-cat="${c.id}" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+          active ? "bg-[#e60000] text-white" : "bg-[#18181c] text-zinc-300 border border-zinc-800 hover:border-zinc-600"
+        }">${c.label}</button>`;
+      }).join("");
+
+      catEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderStyles();
+        });
+      });
+
+      const ageEl = document.getElementById("agePills");
+      ageEl.innerHTML = AGE_GROUPS.map((a) => {
+        const active = a.id === activeAge;
+        return `<button data-age="${a.id}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
+          active ? "bg-white text-black font-semibold" : "bg-[#18181c] text-zinc-300 border border-zinc-800 hover:border-zinc-600"
+        }">${a.label}</button>`;
+      }).join("");
+
+      ageEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeAge = btn.dataset.age;
+          renderFilters();
+          renderStyles();
+        });
+      });
+
+      const faceEl = document.getElementById("faceShapePills");
+      faceEl.innerHTML = FACE_SHAPES.map((f) => {
+        const active = f.id === activeFaceShape;
+        return `<button data-face="${f.id}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
+          active ? "bg-amber-400 text-black font-semibold" : "bg-[#18181c] text-zinc-300 border border-zinc-800 hover:border-zinc-600"
+        }">${f.label}</button>`;
+      }).join("");
+
+      faceEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFaceShape = btn.dataset.face;
+          renderFilters();
+          renderStyles();
+        });
+      });
+    }
+
+    function getFilteredStyles() {
+      const q = searchQuery.trim().toLowerCase();
+      return styles.filter((s) => {
+        const matchCat = activeCategory === "all" || s.category === activeCategory;
+        const matchAge = activeAge === "all" || s.ageGroup === activeAge;
+        const styleFace = s.faceShape || "all";
+        const matchFace = activeFaceShape === "all" || styleFace === activeFaceShape || styleFace === "all";
+        const matchSearch =
+          !q ||
+          String(s.code || "").toLowerCase().includes(q) ||
+          String(s.name || "").toLowerCase().includes(q) ||
+          String(s.inspiration || "").toLowerCase().includes(q) ||
+          String(s.faceShape || "").toLowerCase().includes(q) ||
+          String(s.note || "").toLowerCase().includes(q);
+        return matchCat && matchAge && matchFace && matchSearch;
+      });
+    }
+
+    function renderStyles() {
+      const grid = document.getElementById("styleGrid");
+      const list = getFilteredStyles();
+      const catObj = CATEGORIES.find((c) => c.id === activeCategory);
+      document.getElementById("footerCatBadge").textContent = catObj ? catObj.label : "All Styles";
+      document.getElementById("footerCountText").textContent = `${list.length} ${list.length === 1 ? "style" : "styles"}`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-zinc-400">No matching hairstyles found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((s) => {
+          const src = getCoverForStyle(s, "front");
+          const fallbackSrc = makeAnglePlaceholder(s, "front");
+          const faceLabel = s.faceShape && s.faceShape !== "all" ? s.faceShape : "All Faces";
+          return `
+            <div data-style-id="${s.id}" class="bg-[#18181c] border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer hover:border-zinc-600 transition">
+              <div>
+                <div class="relative aspect-[3/4] bg-zinc-900 overflow-hidden">
+                  <img
+                    src="${src}"
+                    data-fallback="${fallbackSrc}"
+                    onerror="this.onerror=null;this.src=this.dataset.fallback;"
+                    alt="${escapeXml(s.name)}"
+                    class="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/80 text-[11px] font-bold text-white">#${escapeXml(s.code)}</span>
+                  <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#e60000]/90 text-[10px] font-bold text-white uppercase">${escapeXml(s.ageGroup || "teen")}</span>
+                </div>
+                <div class="p-2.5">
+                  <h3 class="text-xs sm:text-sm font-semibold text-white line-clamp-2 leading-snug">${escapeXml(s.name)}</h3>
+                  <p class="text-[11px] text-amber-300/90 mt-1 truncate capitalize">Face: ${escapeXml(faceLabel)}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-style-id]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const found = styles.find((item) => item.id === card.dataset.styleId);
+          if (found) openStyleDetail(found, "front");
+        });
+      });
+    }
+
+    function updateAngleButtons() {
+      document.querySelectorAll(".angle-btn").forEach((btn) => {
+        const isSel = btn.dataset.angle === activeAngle;
+        btn.className = `angle-btn py-1.5 rounded-lg text-xs font-semibold transition ${
+          isSel ? "bg-[#e60000] text-white" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+        }`;
+      });
+      document.getElementById("detailAngleLabel").textContent = activeAngle.toUpperCase();
+      if (activeStyleObj) {
+        const imgEl = document.getElementById("detailImg");
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = makeAnglePlaceholder(activeStyleObj, activeAngle);
+        };
+        imgEl.src = getCoverForStyle(activeStyleObj, activeAngle);
+      }
+    }
+
+    function openStyleDetail(item, startAngle = "front") {
+      activeStyleObj = item;
+      activeAngle = startAngle;
+      document.getElementById("detailCode").textContent = `#${item.code}`;
+      document.getElementById("detailAge").textContent = `${item.ageGroup || "teen"} • ${item.category || ""}`;
+      document.getElementById("detailFaceShape").textContent = `Face: ${item.faceShape || "all"}`;
+      document.getElementById("detailName").textContent = item.name;
+      document.getElementById("detailInspiration").textContent = item.inspiration ? `Reference: ${item.inspiration}` : "";
+      document.getElementById("detailNote").textContent = item.note || "Standard barber cut.";
+      updateAngleButtons();
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function openAddOrEditStyleModal(styleToEdit = null) {
+      const form = document.getElementById("addStyleForm");
+      form.reset();
+      if (styleToEdit) {
+        document.getElementById("styleModalTitle").textContent = `Edit Style (#${styleToEdit.code})`;
+        document.getElementById("editingStyleId").value = styleToEdit.id;
+        document.getElementById("styleCodeInput").value = styleToEdit.code || "";
+        document.getElementById("styleAgeInput").value = styleToEdit.ageGroup || "teen";
+        document.getElementById("styleNameInput").value = styleToEdit.name || "";
+        document.getElementById("styleCategoryInput").value = styleToEdit.category || "mm_trend";
+        document.getElementById("styleFaceInput").value = styleToEdit.faceShape || "all";
+        document.getElementById("styleInspInput").value = styleToEdit.inspiration || "";
+        document.getElementById("styleNoteInput").value = styleToEdit.note || "";
+        document.getElementById("saveStyleSubmitBtn").textContent = "Update Style";
+      } else {
+        document.getElementById("styleModalTitle").textContent = "Add Haircut Style";
+        document.getElementById("editingStyleId").value = "";
+        document.getElementById("styleCodeInput").value = `S${String(styles.length + 1).padStart(2, "0")}`;
+        document.getElementById("saveStyleSubmitBtn").textContent = "Save Style";
+      }
+      document.getElementById("addStyleModal").classList.remove("hidden");
+    }
+
+    const detailCard = document.getElementById("detailCard");
+    let touchX = 0;
+    let touchY = 0;
+
+    detailCard.addEventListener("touchstart", (e) => {
+      if (!e.touches.length) return;
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+
+    detailCard.addEventListener("touchend", (e) => {
+      if (!e.changedTouches.length || !activeStyleObj) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        const idx = ANGLE_ORDER.indexOf(activeAngle);
+        const nextIdx = dx < 0
+          ? (idx + 1) % ANGLE_ORDER.length
+          : (idx - 1 + ANGLE_ORDER.length) % ANGLE_ORDER.length;
+        activeAngle = ANGLE_ORDER[nextIdx];
+        updateAngleButtons();
+      }
+    }, { passive: true });
+
+    function renderManageList() {
+      const el = document.getElementById("manageList");
+      if (!styles.length) {
+        el.innerHTML = `<div class="text-center py-8 text-xs text-zinc-400">No styles saved.</div>`;
+        return;
+      }
+      el.innerHTML = styles
+        .map(
+          (s) => `
+          <div class="flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-xl p-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">#${escapeXml(s.code)} • ${escapeXml(s.name)}</p>
+              <p class="text-[11px] text-zinc-400 truncate">${escapeXml(s.category)} • ${escapeXml(s.ageGroup)} • Face: ${escapeXml(s.faceShape || "all")}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-edit-style="${s.id}" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-amber-300">
+                Edit
+              </button>
+              <button data-del-style="${s.id}" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#e60000] hover:bg-red-700 text-white">
+                Delete
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      el.querySelectorAll("[data-edit-style]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = styles.find((item) => item.id === btn.dataset.editStyle);
+          if (found) {
+            document.getElementById("manageModal").classList.add("hidden");
+            openAddOrEditStyleModal(found);
+          }
+        });
+      });
+
+      el.querySelectorAll("[data-del-style]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delStyle;
+          await deleteStyleFromDB(id);
+          styles = styles.filter((item) => item.id !== id);
+          renderManageList();
+          renderStyles();
+        });
+      });
+    }
+
+    const settingsBackdrop = document.getElementById("settingsBackdrop");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+
+    function openSettingsDrawer() {
+      settingsBackdrop.classList.remove("hidden");
+      requestAnimationFrame(() => settingsDrawer.classList.remove("translate-x-full"));
+    }
+
+    function closeSettingsDrawer() {
+      settingsDrawer.classList.add("translate-x-full");
+      setTimeout(() => {
+        if (settingsDrawer.classList.contains("translate-x-full")) {
+          settingsBackdrop.classList.add("hidden");
+        }
+      }, 240);
+    }
+
+    async function triggerBrowserDownload(payload, fileName) {
+      try {
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+      } catch {}
+    }
+
+    async function shareBackupFile(payload, fileName) {
+      try {
+        const file = new File([payload], fileName, { type: "application/json" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({
+            title: fileName,
+            files: [file]
+          });
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    async function initApp() {
+      const logoImg = document.getElementById("brandLogoImg");
+      logoImg.src = getDefaultLogoSvg();
+
+      db = await openDB();
+      const savedLogo = await getMeta("thetGyiLogoV7");
+      if (savedLogo) {
+        logoImg.src = savedLogo;
+      } else {
+        const testLogo = new Image();
+        testLogo.onload = () => { logoImg.src = "logo.png"; };
+        testLogo.src = "logo.png";
+      }
+
+      const existing = await getAllStylesFromDB();
+      const seededFlag = await getMeta("seededSampleV7");
+
+      if (!seededFlag) {
+        const existingMap = new Map(existing.map((item) => [item.id, item]));
+        for (const sample of SAMPLE_STYLES) {
+          if (!existingMap.has(sample.id)) {
+            await putStyle(sample);
+          }
+        }
+        await setMeta("seededSampleV7", true);
+        styles = await getAllStylesFromDB();
+      } else if (existing.length > 0) {
+        styles = existing;
+      } else {
+        styles = SAMPLE_STYLES;
+        for (const item of styles) await putStyle(item);
+      }
+
+      styles.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+      renderFilters();
+      renderStyles();
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", openSettingsDrawer);
+    document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsDrawer);
+    settingsBackdrop.addEventListener("click", (e) => {
+      if (e.target === settingsBackdrop) closeSettingsDrawer();
+    });
+
+    document.getElementById("scrollTopBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      activeCategory = "all";
+      activeAge = "all";
+      activeFaceShape = "all";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      renderFilters();
+      renderStyles();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderStyles();
+    });
+
+    document.getElementById("logoInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file, 320, 0.8);
+      document.getElementById("brandLogoImg").src = dataUrl;
+      await setMeta("thetGyiLogoV7", dataUrl);
+    });
+
+    document.querySelectorAll(".angle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeAngle = btn.dataset.angle;
+        updateAngleButtons();
+      });
+    });
+
+    document.getElementById("detailEditBtn").addEventListener("click", () => {
+      if (!activeStyleObj) return;
+      const target = activeStyleObj;
+      document.getElementById("detailModal").classList.add("hidden");
+      openAddOrEditStyleModal(target);
+    });
+
+    document.getElementById("closeDetailBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+      activeStyleObj = null;
+    });
+
+    document.getElementById("openAddStyleBtn").addEventListener("click", () => {
+      closeSettingsDrawer();
+      openAddOrEditStyleModal(null);
+    });
+
+    document.getElementById("closeAddStyleBtn").addEventListener("click", () => {
+      document.getElementById("addStyleModal").classList.add("hidden");
+    });
+
+    document.getElementById("addStyleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const editingId = String(fd.get("editingId") || "").trim();
+      const prevItem = editingId ? styles.find((x) => x.id === editingId) : null;
+      const prevAngles = (prevItem && prevItem.angles) || { front: "", left: "", right: "", back: "" };
+
+      const readAngle = async (id, existingVal) => {
+        const f = document.getElementById(id).files[0];
+        return f ? await compressImageFile(f, 640, 0.75) : existingVal;
+      };
+
+      const item = {
+        id: prevItem ? prevItem.id : `STYLE_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        code: String(fd.get("code")).trim(),
+        name: String(fd.get("name")).trim(),
+        category: fd.get("category"),
+        ageGroup: fd.get("ageGroup"),
+        faceShape: fd.get("faceShape") || "all",
+        inspiration: String(fd.get("inspiration") || "").trim(),
+        note: String(fd.get("note") || "").trim(),
+        angles: {
+          front: await readAngle("angleFrontInput", prevAngles.front),
+          left: await readAngle("angleLeftInput", prevAngles.left),
+          right: await readAngle("angleRightInput", prevAngles.right),
+          back: await readAngle("angleBackInput", prevAngles.back)
+        }
+      };
+
+      if (prevItem) {
+        styles = styles.map((x) => (x.id === prevItem.id ? item : x));
+      } else {
+        styles.unshift(item);
+      }
+
+      styles.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+      await putStyle(item);
+      renderStyles();
+      e.target.reset();
+      document.getElementById("editingStyleId").value = "";
+      document.getElementById("addStyleModal").classList.add("hidden");
+      alert(prevItem ? "Hairstyle updated." : "Hairstyle saved.");
+    });
+
+    document.getElementById("openManageBtn").addEventListener("click", () => {
+      closeSettingsDrawer();
+      renderManageList();
+      document.getElementById("manageModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closeManageBtn").addEventListener("click", () => {
+      document.getElementById("manageModal").classList.add("hidden");
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", async () => {
+      const allStyles = await getAllStylesFromDB();
+      const logo = await getMeta("thetGyiLogoV7");
+      lastBackupFileName = `thet-gyi-barber-backup-${Date.now()}.json`;
+      lastBackupPayload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        appName: "Thet Gyi ဆံသ",
+        logo: logo || "",
+        styles: allStyles
+      });
+
+      document.getElementById("backupStatusText").textContent = `Ready: ${lastBackupFileName}`;
+      document.getElementById("backupTextArea").value = lastBackupPayload;
+      document.getElementById("backupBoxWrap").classList.remove("hidden");
+
+      await triggerBrowserDownload(lastBackupPayload, lastBackupFileName);
+      await shareBackupFile(lastBackupPayload, lastBackupFileName);
+    });
+
+    document.getElementById("shareBackupFileBtn").addEventListener("click", async () => {
+      if (!lastBackupPayload) return;
+      const shared = await shareBackupFile(lastBackupPayload, lastBackupFileName || "thet-gyi-barber-backup.json");
+      if (!shared) {
+        await triggerBrowserDownload(lastBackupPayload, lastBackupFileName || "thet-gyi-barber-backup.json");
+        alert("Backup download triggered.");
+      }
+    });
+
+    document.getElementById("copyBackupTextBtn").addEventListener("click", async () => {
+      const ta = document.getElementById("backupTextArea");
+      const text = ta.value;
+      if (!text) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          alert("Backup JSON copied.");
+          return;
+        }
+      } catch {}
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        alert("Backup JSON copied.");
+      } catch {
+        alert("Select the text box and copy manually.");
+      }
+    });
+
+    document.getElementById("restoreInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const list = Array.isArray(parsed) ? parsed : parsed.styles;
+        if (!Array.isArray(list)) throw new Error("Invalid backup");
+
+        if (!Array.isArray(parsed) && parsed.logo) {
+          document.getElementById("brandLogoImg").src = parsed.logo;
+          await setMeta("thetGyiLogoV7", parsed.logo);
+        }
+
+        const tx = db.transaction(STORE_STYLES, "readwrite");
+        const store = tx.objectStore(STORE_STYLES);
+        for (const s of list) {
+          if (s && s.name) {
+            store.put({
+              ...s,
+              id: s.id || `STYLE_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              faceShape: s.faceShape || "all",
+              angles: s.angles || { front: "", left: "", right: "", back: "" }
+            });
+          }
+        }
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+
+        styles = await getAllStylesFromDB();
+        closeSettingsDrawer();
+        renderStyles();
+        alert(`Restored ${list.length} style(s).`);
+      } catch {
+        alert("Invalid backup file.");
+      }
+      e.target.value = "";
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
